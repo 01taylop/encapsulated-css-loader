@@ -13,6 +13,7 @@ const compiler = (loaderPath: string, fixture: string, options = {}): Promise<St
   const webpackCompiler = webpack({
     context: __dirname,
     entry: `./${fixture}`,
+    mode: 'development',
     module: {
       rules: [{
         test: /\.(sc|c)ss$/,
