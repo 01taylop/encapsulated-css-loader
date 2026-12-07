@@ -2,8 +2,6 @@ import loaderESM from '../lib/index.js'
 
 import { compiler } from './compiler'
 
-import type { StatsError } from 'webpack'
-
 const { default: loaderCJS } = await import('../lib/index.cjs')
 
 describe.each([
@@ -12,6 +10,7 @@ describe.each([
 ])('Integration tests - %s', (_format, loader, loaderPath) => {
 
   const EXAMPLE_CSS = 'h1 {\n  color: #FF69B4;\n}\n'
+  const EXAMPLE_SCSS = '$colour: #FF69B4;\n\nh1 {\n  color: $colour;\n}\n'
 
   test('importing the loader', () => {
     expect(loader).toBeDefined()
@@ -43,7 +42,7 @@ describe.each([
     const stats = await compiler(loaderPath, 'example.scss', { className: 'test' })
     const output = stats.toJson({ source: true }).modules?.[0]?.source
 
-    expect(output).toContain(`___CSS_LOADER_EXPORT___.push([module.id, \`.test { ${EXAMPLE_CSS} }\`, ""]);`)
+    expect(output).toContain(`___CSS_LOADER_EXPORT___.push([module.id, \`.test { ${EXAMPLE_SCSS.replaceAll('$', '\\$')} }\`, ""]);`)
   })
 
 })
