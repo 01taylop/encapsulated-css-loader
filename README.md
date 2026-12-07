@@ -4,7 +4,7 @@
 
 ![Node Versions Supported](https://img.shields.io/node/v/encapsulated-css-loader?color=blue)
 
-A Webpack loader to encapsulate CSS with a given class name to prevent styles from leaking between modules. Ideal for micro-frontend architectures where multiple teams contribute to the same UI.
+A webpack loader to encapsulate CSS with a given class name to prevent styles from leaking between modules. Ideal for micro-frontend architectures where multiple teams contribute to the same UI.
 
 - [Motivation](#motivation)
 - [Example](#example)
