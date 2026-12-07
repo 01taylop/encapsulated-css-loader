@@ -21,11 +21,11 @@ describe.each([
   test('throwing an error when className is not provided', async () => {
     expect.assertions(1)
 
-    try {
-      await compiler(loaderPath, 'example.css', {})
-    } catch (error) {
-      expect((error as StatsError[])[0].message).toContain('Error')
-    }
+    await expect(compiler(loaderPath, 'example.css', {})).rejects.toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining("options misses the property 'className'"),
+      }),
+    ])
   })
 
   test('encapsulating a css file', async () => {
