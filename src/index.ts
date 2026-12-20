@@ -2,6 +2,7 @@ import { validate } from 'schema-utils'
 
 import type { LoaderContext } from 'webpack'
 
+import { extractTopLevelAtRules } from './atRules'
 import { classSchema, scopeSchema } from './options'
 
 import type { LoaderOptions } from './options'
@@ -14,9 +15,13 @@ function loader(this: LoaderContext<LoaderOptions>, source: string): string {
     name: 'Encapsulated CSS Loader',
   })
 
-  return options.strategy === 'scope'
-    ? `@scope (${options.selector}) { ${source} }`
-    : `.${options.className} { ${source} }`
+  const { atRules, remainder } = extractTopLevelAtRules(source)
+
+  const wrapper = options.strategy === 'scope'
+    ? `@scope (${options.selector}) { ${remainder} }`
+    : `.${options.className} { ${remainder} }`
+
+  return atRules ? `${atRules}\n\n${wrapper}` : wrapper
 }
 
 export default loader

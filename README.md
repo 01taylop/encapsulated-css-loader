@@ -12,6 +12,7 @@ A webpack loader to encapsulate CSS with a given class name to prevent styles fr
   - [Installation](#installation)
   - [Configuration](#configuration)
   - [Options](#options)
+  - [Sass modules](#sass-modules)
 
 ## Motivation
 
@@ -112,3 +113,17 @@ With the `scope` strategy, the CSS is wrapped in `@scope (<selector>) { ... }` r
 ```webpack.config.js
 { loader: 'encapsulated-css-loader', options: { selector: '.test', strategy: 'scope' } }
 ```
+
+### Sass modules
+
+`@use`, `@forward` and `@charset` are only valid at the top level of a stylesheet, so the loader moves any of these written at the start of a line above the wrapper, keeping their order. Anything indented inside a rule - and every other at-rule, including `@import` - stays where it is.
+
+CSS that a `@use`d or `@forward`ed module outputs itself is therefore **not** encapsulated. Modules that only define variables, mixins and functions are unaffected. To encapsulate a module's CSS, load it with [`meta.load-css`](https://sass-lang.com/documentation/modules/meta/#load-css) inside the stylesheet instead:
+
+```scss
+@use 'sass:meta';
+
+@include meta.load-css('partial');
+```
+
+The loader moves `@use 'sass:meta'` above the wrapper, while the `@include` stays inside it. With `className: 'test'`, a `.partial` rule in that module becomes `.test .partial`. With the `scope` strategy, it becomes `@scope (.test) { .partial { ... } }`.

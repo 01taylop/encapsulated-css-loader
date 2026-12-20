@@ -78,4 +78,27 @@ describe('loader', () => {
 
   })
 
+  describe('top-level at-rules', () => {
+
+    it.each([
+      ['class', { className: 'test' }, '.test { h1 { color: red; } }'],
+      ['scope', { selector: '.test', strategy: 'scope' }, '@scope (.test) { h1 { color: red; } }'],
+    ])('places at-rules above the wrapper with the %s strategy', (_strategy, options, expectedWrapper) => {
+      getOptions.mockReturnValue(options)
+
+      const result = loader.call(mockContext, "@charset 'UTF-8';\n@use 'sass:math';\nh1 { color: red; }")
+
+      expect(result).toBe(`@charset 'UTF-8';\n@use 'sass:math';\n\n${expectedWrapper}`)
+    })
+
+    it('handles source with only at-rules', () => {
+      getOptions.mockReturnValue({ className: 'test' })
+
+      const result = loader.call(mockContext, "@use 'sass:math';")
+
+      expect(result).toBe("@use 'sass:math';\n\n.test {  }")
+    })
+
+  })
+
 })
