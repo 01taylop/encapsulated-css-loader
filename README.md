@@ -11,6 +11,7 @@ A webpack loader to encapsulate CSS with a given class name to prevent styles fr
 - [Usage](#usage)
   - [Installation](#installation)
   - [Configuration](#configuration)
+  - [Options](#options)
 
 ## Motivation
 
@@ -70,7 +71,7 @@ yarn add -D encapsulated-css-loader sass-loader
 
 ### Configuration
 
-1. Webpack loaders run in reverse order - from bottom to top - so `encapsulated-css-loader` should be the first loader to run. Pass in the desired `className` to encapsulate the CSS.
+1. Webpack loaders run in reverse order - from bottom to top - so `encapsulated-css-loader` should be the first loader to run. Pass in the desired `className` to encapsulate the CSS - or see [Options](#options) to use `@scope` instead.
 
 2. The next loader must be `sass-loader` - even if you are not using SCSS in your project.
 
@@ -96,4 +97,18 @@ yarn add -D encapsulated-css-loader sass-loader
     ]
   }
 }
+```
+
+### Options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `strategy` | `'class' \| 'scope'` | `'class'` | `'class'` wraps the CSS in a class selector. `'scope'` wraps it in a native CSS [`@scope`](https://developer.mozilla.org/en-US/docs/Web/CSS/@scope) rule. |
+| `className` | `string` | - | The class name to encapsulate the CSS in. Required when `strategy` is `'class'`. |
+| `selector` | `string` | - | The selector to use as the `@scope` root. Required when `strategy` is `'scope'`. |
+
+With the `scope` strategy, the CSS is wrapped in `@scope (<selector>) { ... }` rather than `.<className> { ... }`:
+
+```webpack.config.js
+{ loader: 'encapsulated-css-loader', options: { selector: '.test', strategy: 'scope' } }
 ```

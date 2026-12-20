@@ -5,46 +5,77 @@ describe('loader', () => {
   const getOptions = jest.fn()
   const mockContext = { getOptions } as unknown as ThisParameterType<typeof loader>
 
-  it('throws error when className is missing', () => {
-    getOptions.mockReturnValue({})
+  describe('options validation', () => {
 
-    expect(() => {
-      loader.call(mockContext, 'h1 { color: red; }')
-    }).toThrow()
+    it.each([
+      ['className is missing', {}, /options misses the property 'className'/],
+      ['className is not a string', { className: 123 }, /options.className should be a string/],
+      ['selector is missing with the scope strategy', { strategy: 'scope' }, /options misses the property 'selector'/],
+      ['selector is not a string', { selector: 123, strategy: 'scope' }, /options.selector should be a string/],
+      ['strategy is not a valid value', { className: 'test', strategy: 'invalid' }, /options.strategy should be one of these/],
+      ['an unknown option is provided', { className: 'test', unknown: true }, /options has an unknown property 'unknown'/],
+      ['selector is provided with the class strategy', { className: 'test', selector: '.test', strategy: 'class' }, /options has an unknown property 'selector'/],
+      ['className is provided with the scope strategy', { className: 'test', selector: '.test', strategy: 'scope' }, /options has an unknown property 'className'/],
+    ])('throws an error when %s', (_scenario, options, expectedError) => {
+      getOptions.mockReturnValue(options)
+
+      expect(() => {
+        loader.call(mockContext, 'h1 { color: red; }')
+      }).toThrow(expectedError)
+    })
+
   })
 
-  it('throws an error when className is not a string', () => {
-    getOptions.mockReturnValue({ className: 123 })
+  describe('class strategy', () => {
 
-    expect(() => {
-      loader.call(mockContext, 'h1 { color: red; }')
-    }).toThrow(/should be a string/)
+    it.each([
+      ['by default', { className: 'test' }],
+      ['when set explicitly', { className: 'test', strategy: 'class' }],
+    ])('encapsulates CSS with the specified class name %s', (_scenario, options) => {
+      getOptions.mockReturnValue(options)
+
+      const result = loader.call(mockContext, 'h1 { color: red; }')
+
+      expect(result).toBe('.test { h1 { color: red; } }')
+    })
+
+    it('handles empty CSS', () => {
+      getOptions.mockReturnValue({ className: 'test' })
+
+      const result = loader.call(mockContext, '')
+
+      expect(result).toBe('.test {  }')
+    })
+
+    it('preserves CSS formatting', () => {
+      getOptions.mockReturnValue({ className: 'wrapper' })
+
+      const source = 'h1 {\n  color: blue;\n  font-size: 16px;\n}'
+      const result = loader.call(mockContext, source)
+
+      expect(result).toBe(`.wrapper { ${source} }`)
+    })
+
   })
 
-  it('encapsulates CSS with the specified class name', () => {
-    getOptions.mockReturnValue({ className: 'test' })
+  describe('scope strategy', () => {
 
-    const source = 'h1 { color: red; }'
-    const result = loader.call(mockContext, source)
+    it('encapsulates CSS in an @scope rule with the specified selector', () => {
+      getOptions.mockReturnValue({ selector: '.test', strategy: 'scope' })
 
-    expect(result).toBe('.test { h1 { color: red; } }')
-  })
+      const result = loader.call(mockContext, 'h1 { color: red; }')
 
-  it('handles empty CSS', () => {
-    getOptions.mockReturnValue({ className: 'test' })
+      expect(result).toBe('@scope (.test) { h1 { color: red; } }')
+    })
 
-    const result = loader.call(mockContext, '')
+    it('handles empty CSS', () => {
+      getOptions.mockReturnValue({ selector: '.test', strategy: 'scope' })
 
-    expect(result).toBe('.test {  }')
-  })
+      const result = loader.call(mockContext, '')
 
-  it('preserves CSS formatting', () => {
-    getOptions.mockReturnValue({ className: 'wrapper' })
+      expect(result).toBe('@scope (.test) {  }')
+    })
 
-    const source = 'h1 {\n  color: blue;\n  font-size: 16px;\n}'
-    const result = loader.call(mockContext, source)
-
-    expect(result).toBe(`.wrapper { ${source} }`)
   })
 
 })
