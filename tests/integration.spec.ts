@@ -72,4 +72,38 @@ describe.each([
     expect(getCss(stats)).toBe('@scope (.test) {\n  @keyframes fade {\n    to {\n      opacity: 0;\n    }\n  }\n  @font-face {\n    font-family: Example;\n    src: local("Example");\n  }\n  h1 {\n    animation: fade 1s;\n    font-family: Example;\n  }\n}')
   })
 
+  test.each([
+    ['@use', 'example-use.scss', CLASS_OPTIONS, '.test h1 {\n  width: 5px;\n}'],
+    ['@charset', 'example-charset.scss', CLASS_OPTIONS, '@charset "UTF-8";\n.test h1::before {\n  content: "→";\n}'],
+    ['@forward, leaving the forwarded CSS unencapsulated', 'example-forward.scss', CLASS_OPTIONS, '.partial {\n  color: #FF69B4;\n}\n\n.test h1 {\n  color: #FF69B4;\n}'],
+  ])('keeping %s above the wrapper', async (_scenario, fixture, options, expectedCss) => {
+    expect.assertions(1)
+
+    const stats = await compiler(loaderPath, fixture, options)
+
+    expect(getCss(stats)).toBe(expectedCss)
+  })
+
+  test.each([
+    ['an @import partial', 'example-import.scss', CLASS_OPTIONS, '.test .partial {\n  color: #FF69B4;\n}'],
+    ['a module loaded with meta.load-css', 'example-load-css.scss', CLASS_OPTIONS, '.test .partial {\n  color: #FF69B4;\n}'],
+    ['a module loaded with meta.load-css with the scope strategy', 'example-load-css.scss', SCOPE_OPTIONS, '@scope (.test) {\n  .partial {\n    color: #FF69B4;\n  }\n}'],
+  ])('encapsulating %s', async (_scenario, fixture, options, expectedCss) => {
+    expect.assertions(1)
+
+    const stats = await compiler(loaderPath, fixture, options)
+
+    expect(getCss(stats)).toBe(expectedCss)
+  })
+
+  test('leaving an @use nested in a rule for Sass to reject', async () => {
+    expect.assertions(1)
+
+    await expect(compiler(loaderPath, 'example-nested-use.scss', CLASS_OPTIONS)).rejects.toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('This at-rule is not allowed here'),
+      }),
+    ])
+  })
+
 })
