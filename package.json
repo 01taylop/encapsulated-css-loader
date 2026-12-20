@@ -51,6 +51,8 @@
     "rimraf": "6.1.4",
     "rollup": "4.68.3",
     "rollup-plugin-dts": "6.5.1",
+    "sass": "1.99.0",
+    "sass-loader": "16.0.8",
     "ts-jest": "29.4.15",
     "ts-node": "10.9.2",
     "tslib": "2.9.1",
