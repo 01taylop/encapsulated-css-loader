@@ -19,6 +19,7 @@ const compiler = (loaderPath: string, fixture: string, options = {}): Promise<St
         test: /\.(sc|c)ss$/,
         use: [
           'css-loader',
+          'sass-loader',
           {
             loader: path.resolve(__dirname, loaderPath),
             options,

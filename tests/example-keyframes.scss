@@ -1,0 +1,15 @@
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@font-face {
+  font-family: Example;
+  src: local('Example');
+}
+
+h1 {
+  animation: fade 1s;
+  font-family: Example;
+}
