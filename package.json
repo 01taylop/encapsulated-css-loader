@@ -1,7 +1,7 @@
 {
   "name": "encapsulated-css-loader",
   "description": "A webpack loader to encapsulate CSS in a class name or a native CSS @scope rule to prevent styles from leaking between modules.",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/01taylop/encapsulated-css-loader.git"
