@@ -10,8 +10,10 @@ describe('loader', () => {
     it.each([
       ['neither className nor selector is provided', {}, /options misses the property 'className'[\s\S]*options misses the property 'selector'/],
       ['both className and selector are provided', { className: 'test', selector: '.test' }, /options has an unknown property 'selector'[\s\S]*options has an unknown property 'className'/],
-      ['className is not a string', { className: 123 }, /options.className should be a string/],
-      ['selector is not a string', { selector: 123 }, /options.selector should be a string/],
+      ['className is not a string', { className: 123 }, /options.className should be a non-empty string/],
+      ['selector is not a string', { selector: 123 }, /options.selector should be a non-empty string/],
+      ['className is empty', { className: '' }, /options.className should be a non-empty string/],
+      ['selector is empty', { selector: '' }, /options.selector should be a non-empty string/],
       ['an unknown option is provided', { className: 'test', unknown: true }, /options has an unknown property 'unknown'/],
     ])('throws an error when %s', (_scenario, options, expectedError) => {
       getOptions.mockReturnValue(options)

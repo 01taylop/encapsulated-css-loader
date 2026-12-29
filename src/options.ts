@@ -6,6 +6,7 @@ const schema: Schema = {
     properties: {
       className: {
         description: 'Define the class name in which you would like to encapsulate your CSS.',
+        minLength: 1,
         type: 'string',
       },
     },
@@ -16,6 +17,7 @@ const schema: Schema = {
     properties: {
       selector: {
         description: 'Define the CSS selector to use as the root of a native CSS @scope rule.',
+        minLength: 1,
         type: 'string',
       },
     },
