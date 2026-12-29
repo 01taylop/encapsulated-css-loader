@@ -1,5 +1,16 @@
 # encapsulated-css-loader
 
+## 2.2.0
+
+### Minor Changes
+
+- 2346213: Added a `selector` option to encapsulate CSS in a native `@scope` rule instead of a class
+
+### Patch Changes
+
+- 2346213: Kept top-level `@charset`, `@forward` and `@use` rules above the wrapper, fixing Sass errors for `@use` and `@forward` and invalid CSS for `@charset`
+- 2346213: Rejected an empty `className`, which produced an invalid selector
+
 ## 2.1.1
 
 ### Patch Changes
