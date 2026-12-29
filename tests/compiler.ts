@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename)
 
 const compiler = (loaderPath: string, fixture: string, options = {}): Promise<Stats> => {
   const webpackCompiler = webpack({
-    context: __dirname,
+    context: path.resolve(__dirname, 'fixtures'),
     entry: `./${fixture}`,
     mode: 'development',
     module: {
@@ -19,6 +19,7 @@ const compiler = (loaderPath: string, fixture: string, options = {}): Promise<St
         test: /\.(sc|c)ss$/,
         use: [
           'css-loader',
+          'sass-loader',
           {
             loader: path.resolve(__dirname, loaderPath),
             options,
