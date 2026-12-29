@@ -5,46 +5,71 @@ describe('loader', () => {
   const getOptions = jest.fn()
   const mockContext = { getOptions } as unknown as ThisParameterType<typeof loader>
 
-  it('throws error when className is missing', () => {
-    getOptions.mockReturnValue({})
+  describe('options validation', () => {
 
-    expect(() => {
-      loader.call(mockContext, 'h1 { color: red; }')
-    }).toThrow()
+    it.each([
+      ['neither className nor selector is provided', {}, /options misses the property 'className'[\s\S]*options misses the property 'selector'/],
+      ['both className and selector are provided', { className: 'test', selector: '.test' }, /options has an unknown property 'selector'[\s\S]*options has an unknown property 'className'/],
+      ['className is not a string', { className: 123 }, /options.className should be a string/],
+      ['selector is not a string', { selector: 123 }, /options.selector should be a string/],
+      ['an unknown option is provided', { className: 'test', unknown: true }, /options has an unknown property 'unknown'/],
+    ])('throws an error when %s', (_scenario, options, expectedError) => {
+      getOptions.mockReturnValue(options)
+
+      expect(() => {
+        loader.call(mockContext, 'h1 { color: red; }')
+      }).toThrow(expectedError)
+    })
+
   })
 
-  it('throws an error when className is not a string', () => {
-    getOptions.mockReturnValue({ className: 123 })
+  describe('className', () => {
 
-    expect(() => {
-      loader.call(mockContext, 'h1 { color: red; }')
-    }).toThrow(/should be a string/)
+    it('encapsulates CSS with the specified class name', () => {
+      getOptions.mockReturnValue({ className: 'test' })
+
+      const result = loader.call(mockContext, 'h1 { color: red; }')
+
+      expect(result).toBe('.test { h1 { color: red; } }')
+    })
+
+    it('handles empty CSS', () => {
+      getOptions.mockReturnValue({ className: 'test' })
+
+      const result = loader.call(mockContext, '')
+
+      expect(result).toBe('.test {  }')
+    })
+
+    it('preserves CSS formatting', () => {
+      getOptions.mockReturnValue({ className: 'wrapper' })
+
+      const source = 'h1 {\n  color: blue;\n  font-size: 16px;\n}'
+      const result = loader.call(mockContext, source)
+
+      expect(result).toBe(`.wrapper { ${source} }`)
+    })
+
   })
 
-  it('encapsulates CSS with the specified class name', () => {
-    getOptions.mockReturnValue({ className: 'test' })
+  describe('selector', () => {
 
-    const source = 'h1 { color: red; }'
-    const result = loader.call(mockContext, source)
+    it('encapsulates CSS in an @scope rule with the specified selector', () => {
+      getOptions.mockReturnValue({ selector: '.test' })
 
-    expect(result).toBe('.test { h1 { color: red; } }')
-  })
+      const result = loader.call(mockContext, 'h1 { color: red; }')
 
-  it('handles empty CSS', () => {
-    getOptions.mockReturnValue({ className: 'test' })
+      expect(result).toBe('@scope (.test) { h1 { color: red; } }')
+    })
 
-    const result = loader.call(mockContext, '')
+    it('handles empty CSS', () => {
+      getOptions.mockReturnValue({ selector: '.test' })
 
-    expect(result).toBe('.test {  }')
-  })
+      const result = loader.call(mockContext, '')
 
-  it('preserves CSS formatting', () => {
-    getOptions.mockReturnValue({ className: 'wrapper' })
+      expect(result).toBe('@scope (.test) {  }')
+    })
 
-    const source = 'h1 {\n  color: blue;\n  font-size: 16px;\n}'
-    const result = loader.call(mockContext, source)
-
-    expect(result).toBe(`.wrapper { ${source} }`)
   })
 
 })

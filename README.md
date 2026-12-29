@@ -11,6 +11,7 @@ A webpack loader to encapsulate CSS with a given class name to prevent styles fr
 - [Usage](#usage)
   - [Installation](#installation)
   - [Configuration](#configuration)
+  - [Options](#options)
 
 ## Motivation
 
@@ -70,7 +71,7 @@ yarn add -D encapsulated-css-loader sass-loader
 
 ### Configuration
 
-1. Webpack loaders run in reverse order - from bottom to top - so `encapsulated-css-loader` should be the first loader to run. Pass in the desired `className` to encapsulate the CSS.
+1. Webpack loaders run in reverse order - from bottom to top - so `encapsulated-css-loader` should be the first loader to run. Pass in the desired `className` to encapsulate the CSS - or a `selector` to use `@scope` instead (see [Options](#options)).
 
 2. The next loader must be `sass-loader` - even if you are not using SCSS in your project.
 
@@ -96,4 +97,17 @@ yarn add -D encapsulated-css-loader sass-loader
     ]
   }
 }
+```
+
+### Options
+
+Provide either `className` or `selector` - not both.
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `className` | `string` | Wraps the CSS in a class selector: `.<className> { ... }`. |
+| `selector` | `string` | Wraps the CSS in a native CSS [`@scope`](https://developer.mozilla.org/en-US/docs/Web/CSS/@scope) rule, using the selector as its root: `@scope (<selector>) { ... }`. |
+
+```webpack.config.js
+{ loader: 'encapsulated-css-loader', options: { selector: '.test' } }
 ```
