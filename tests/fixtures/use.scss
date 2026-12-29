@@ -1,0 +1,5 @@
+@use 'sass:math';
+
+h1 {
+  width: math.div(10px, 2);
+}
