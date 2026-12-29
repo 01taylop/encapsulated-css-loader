@@ -1,6 +1,10 @@
 {
+  "entry": [
+    "tests/fixtures/*.scss"
+  ],
   "ignoreDependencies": [
     "css-loader",
+    "sass-loader",
     "ts-node"
   ]
 }
