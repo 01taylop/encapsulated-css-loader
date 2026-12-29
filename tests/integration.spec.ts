@@ -54,7 +54,7 @@ describe.each([
     expect(getCss(stats)).toBe(expectedCss)
   })
 
-  test('moving @keyframes and @font-face out of the class wrapper', async () => {
+  test('compiling @keyframes and @font-face to the top level with a class name', async () => {
     expect.assertions(1)
 
     const stats = await compiler(loaderPath, 'keyframes.scss', CLASS_OPTIONS)
@@ -62,7 +62,7 @@ describe.each([
     expect(getCss(stats)).toBe('@keyframes fade {\n  to {\n    opacity: 0;\n  }\n}\n@font-face {\n  font-family: Example;\n  src: local("Example");\n}\n.test h1 {\n  animation: fade 1s;\n  font-family: Example;\n}')
   })
 
-  test('keeping @keyframes and @font-face inside @scope', async () => {
+  test('compiling @keyframes and @font-face inside @scope with a selector', async () => {
     expect.assertions(1)
 
     const stats = await compiler(loaderPath, 'keyframes.scss', SCOPE_OPTIONS)
@@ -71,9 +71,9 @@ describe.each([
   })
 
   test.each([
-    ['@use', 'use.scss', CLASS_OPTIONS, '.test h1 {\n  width: 5px;\n}'],
     ['@charset', 'charset.scss', CLASS_OPTIONS, '@charset "UTF-8";\n.test h1::before {\n  content: "→";\n}'],
     ['@forward, leaving the forwarded CSS unencapsulated', 'forward.scss', CLASS_OPTIONS, '.partial {\n  color: #FF69B4;\n}\n\n.test h1 {\n  color: #FF69B4;\n}'],
+    ['@use', 'use.scss', CLASS_OPTIONS, '.test h1 {\n  width: 5px;\n}'],
   ])('keeping %s above the wrapper', async (_scenario, fixture, options, expectedCss) => {
     expect.assertions(1)
 

@@ -34,10 +34,10 @@ interface SelectorOptions {
 
 type LoaderOptions = ClassNameOptions | SelectorOptions
 
-export {
-  schema,
-}
-
 export type {
   LoaderOptions,
+}
+
+export {
+  schema,
 }
